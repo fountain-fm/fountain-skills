@@ -14,10 +14,10 @@ It finishes the setup, makes a first clip, and links the docs for the rest.
 
 ## Output
 
-- A project with a show, at least one connected channel, and its automations on.
-- Updated Brand preferences, and Editorial and Accounts preferences when the user gives them.
+- A project with a show, at least one connected channel, and its automation settings.
+- A saved caption style and any editorial guidance the user gives, if the show supports those settings.
 - Custom sources for Daily Growth, when major news sites rarely cover the show.
-- One draft from the latest episode, with its `post_url`.
+- One draft from the latest eligible episode, with its `post_url`.
 - A summary in the chat: what changed, what is still missing, and where to read more.
 
 ## Housekeeping
@@ -49,16 +49,19 @@ You MUST read HOUSEKEEPING.md if you haven't already.
    Without a connected channel, Fountain makes no drafts.
 6. Choose the look of the clips.
    Read the clip rendering page, and look at the artwork of the show and its existing clips.
-   Choose one caption style with colors that match the show, and record it under Brand.
-   Tell the user what you chose, and link the clip rendering page.
+   Load the project with `load-project`.
+   If the show has no caption style, choose a built-in font and colors that match its artwork.
+   Save the style with `update-project` as described in Project Settings.
+   Tell the user which style Fountain saved, and link the clip rendering page.
 7. If the latest episode has no video, ask the user whether Fountain makes audiograms for episodes without video.
-   If the user says no, turn audiograms off with `update-project`.
-8. Make one clip from the latest episode, so that the user sees a result now.
-   Find it with `search-clips`, and draft it with `add-social-post` for each connected channel.
-   Give the `post_url`, and say that the video is ready in a few minutes.
+   If the user says no, turn off audiograms for the show as described in Project Settings.
+8. Make one clip from the latest eligible episode.
+   Find it with `search-clips`.
+   Draft it for each connected channel with `parts`, as described in Clips.
+   Report the render status and give the `post_url`.
 9. Load the project with `load-project`.
-   Daily Growth and Latest Episode are on by default.
-   Tell the user how many clips each one makes, and when Daily Growth next runs.
+   Tell the user which automations are on and how many clips each one makes.
+   If Daily Growth is on, tell the user when it next runs.
    The user can change the number of clips, or turn an automation off.
 10. If major news sites rarely cover the subject of the show, choose a few custom sources for Daily Growth.
     E.g. trade publications or blogs in the niche of the show.
@@ -72,8 +75,8 @@ You MUST read HOUSEKEEPING.md if you haven't already.
 
 ## Additional notes
 
-Record each preference as soon as you or the user choose it.
-Thus, if the user leaves the chat, the choices made so far are still recorded.
+Save each setting when you or the user choose it.
+Save editorial guidance only when the user gives it for the show.
 
 Onboarding must be fast and not overwhelming:
 
@@ -83,7 +86,6 @@ Onboarding must be fast and not overwhelming:
 - Do not provide unnecessary information.
 - Link the docs, and do not explain what they explain.
 - Do not write Narratives during onboarding, because Daily Growth writes the first ones.
-- Record Editorial and Accounts preferences only when the user gives them.
 
 A request to run Daily Growth each day means: turn on the Daily Growth automation.
 

@@ -13,7 +13,7 @@ Fountain makes clips on its servers, with no agent.
   E.g. with Daily Growth on, Fountain finds clips each day in the archive of each show that match the news.
   Then it makes a draft post for each clip and renders their videos.
   It emails the clips to each project member who can access the show.
-- Fountain renders the video of each new clip post automatically.
+- Fountain renders new clip posts automatically when automatic rendering is on.
 - On request, it renders a clip again with a prompt for the change, e.g. "bigger captions".
 
 The skills set up Fountain, and help the user to use it well.
@@ -58,24 +58,26 @@ Config:
 
 ### Clips
 
-Find clips with `search-clips`, and draft a post for each one with `add-social-post`.
+Find clips with `search-clips`.
 With Daily Growth on, look at its drafts first, so that you do not make the same clip twice.
-Fountain renders the video of each new post that has a `source` and no upload.
+Draft a post for each clip with `add-social-post`.
+Use `parts` as the only clip input for every new draft.
+For a single clip, put its `SocialPostMediaSource` in one `EPISODE` segment of a `SocialPostParts`.
+If parts rendering is unavailable, tell the user that Fountain could not create the draft.
 Always give the `post_url` of each post that you tell the user about.
 
-To change the look of a clip, render it again with `render-social-post`, and give the change as a prompt.
-The new video replaces the video of each unpublished post that shares the clip.
-A change for all later clips belongs under Brand, because each render reads the preferences.
-
-When Fountain cannot render all of a request, e.g. a logo, say so.
-Then offer the closest look that it can, from the clip rendering page.
+Before you render a legacy draft again, set its `parts` with `update-social-post`.
+To change the look of one clip, call `render-social-post` with a prompt.
+To change the look of future renders, update the show's style.
+Apply the new style to an existing post with `render-social-post`.
+When Fountain cannot render part of a request, tell the user what is missing.
 
 ## Setup
 
-Skill **fountain-onboarding** sets up Fountain and the preferences.
+Skill **fountain-onboarding** sets up Fountain and the show style.
 
 - You MUST run it before the task when the user has no project, no show, or no connected channel.
-- Suggest it when the preferences have no caption style.
+- Suggest it when the show has no saved caption style.
   Fountain renders with its default style until the user chooses one.
 
 ## How you talk
@@ -111,86 +113,47 @@ You MUST quote the content in full, e.g. the words of a clip or the text of a po
 - Clip rendering page - `https://fountain.fm/docs/rendering-clips`
   Read its text at `https://fountain.fm/docs/rendering-clips.md`.
 
-## Preferences
+## Project Settings
 
-Preferences are the Fountain-related project preferences.
-They are the ONLY store for project data that later sessions need.
+Use `load-project` to read the saved settings when the task needs them.
+Use `update-project` to save changes for later sessions.
+Keep these settings in Fountain.
 
-### Format
+### Show Styling
 
-- Preferences are stored as Markdown.
-- Preferences MUST NOT have frontmatter.
-- The whole document is `##` headings followed by unordered Markdown lists.
-- The only allowed `##` headings are "Narratives", "Editorial", "Brand", "Accounts", and "Other".
-- Include a heading only when it has an entry.
-- Each list item MUST NOT exceed 200 chars.
-  200 is a maximum, not a target.
-  5 words is better than 30.
-- Each list item MUST end with `(AGENT-YYYY-MM-DD)` or `(USER-YYYY-MM-DD)`.
-  This tag shows whether an agent or the user chose the item, and when the item was updated.
-  E.g. "- `bold-social` caption style (USER-2026-09-10)"
-- An older document can have a Reporting or an Automation section.
-  No part of Fountain reads them, so remove them when you next update the preferences.
-  Tell the user what you removed.
+Use `settings.styling` on projects that have access to `parts` rendering.
+This field is a map keyed by the full show ID, e.g. `show:id:{id}`.
+Send only the show entries and fields that you want to change.
+A supplied group, e.g. `captions`, replaces that group, so carry forward its other values.
+Send `null` to clear a style group.
 
-### Guidelines
+Save the look in the structured style fields.
+For a new caption style, include a built-in `font` and a text color in `#RRGGBB` form.
+Use registered asset references from the same project for saved logos, music, and custom fonts.
+For a new file, ask the user to register it in Fountain first.
 
-- You MUST load the preferences at the start of each session.
-- You MUST NOT keep a local copy for a later session.
-- When the user gives a new preference, you MUST record it in the same turn.
-- You MUST be succinct and write in ASD-STE100 Simplified Technical English.
-- You MUST NOT store data that can be derived from other sources, e.g. API shape.
-- You MUST NOT mark an entry as proposed or pending.
-  If it is in preferences, it is active.
-- Show-related preferences may go stale.
-  Give more weight to recent episodes when you write new entries or review old ones.
-  You MUST tell the user when an entry may be stale.
+Save guidance for speech edits and generated titles in the show's `editorial` field.
+Write the guidance as short, plain text.
+Keep the existing guidance that still applies.
+Send an empty string to clear it.
+For changes to one post, use a render prompt.
 
-### Updating
+Use the show's `autorender` and `audiograms` settings to control new timelines.
+Both default to on.
+If automatic rendering is off, report the draft and tell the user that it is ready to render manually.
+If audiograms are off, choose an episode with video before you draft the clip.
 
-- `update-project-preferences` replaces the whole Markdown document.
-  Thus you MUST NOT delete parts that you did not mean to change.
-- When you update, always compare against the existing preferences.
-  Tell the user what you updated.
+If Fountain refuses a show style update, tell the user what could not be saved.
 
-### Sections
+### Legacy Project Preferences
 
-**Narratives**
+Project-wide Markdown preferences are deprecated.
+The old renderer and the automations still use them.
+The automations also use the project flags in `settings.rendering`.
+Use those project flags when the user asks to change rendering or audiograms for an automation or a legacy clip.
 
-A narrative is a subject the show returns to repeatedly.
-Daily Growth uses narratives to choose the angle of a clip.
-When Daily Growth runs for a show that has no narratives, it writes the first ones.
-
-- Narratives are show-level, never episode-level.
-- A narrative for one show starts with the show ID, e.g.
-  `- show:id:abc123 — Bitcoin mining and energy (AGENT-2026-10-26)`.
-  Put one space on each side of the dash, or Fountain reads the entry as one for each show.
-  A narrative without a show ID is for each show of the project.
-  When the project has more than one show, add the show ID to each older entry that is for one show only.
-- Pick a narrative by how often the show returns to it, never by how good one episode was.
-- Count episodes that are _about_ the subject, not the ones that just mention it.
-- Give a few strong narratives rather than many.
-  A long list makes every news story match something.
-
-**Editorial**
-
-- Tone, structure, and rules for the words of a post, e.g. "never use emoji".
-- A guest, a format, or a name that makes a hook more credible belongs here, and never under Narratives.
-  The reason is that such an item changes how a clip is written, and not which subject the show returns to.
-
-**Brand**
-
-The show's look: caption style, colors, fonts, and logos.
-Each render reads this section, so a change applies from the next render.
-To apply a change to a clip that exists, render it again.
-
-**Accounts**
-
-Information that Fountain does not provide, e.g.:
-
-- the handle to use when you tag a person
-- the YouTube channel of a show, when its video is not on Fountain
-
-**Other**
-
-All other preferences.
+Use the legacy preferences tools only when the user asks to maintain legacy guidance.
+Read it with `load-project-preferences` and save it with `update-project-preferences`.
+Before editing it, load the current Markdown.
+The update replaces the full document, so preserve every section and entry outside the requested change.
+Keep existing narratives and account details in the legacy document.
