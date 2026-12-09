@@ -162,8 +162,9 @@ Outputs are ephemeral.
 A skill MUST NOT tell the agent to keep an output for a later session.
 A skill MUST NOT tell the agent to read an output of an earlier session.
 
-Fountain-hosted preferences are the ONLY store for data that later sessions need.
-The agent loads and updates them with the MCP.
+Store data that later sessions need in Fountain.
+Use the MCP to load and update project settings.
+Use Markdown preferences only to maintain legacy guidance.
 
 ## Fountain MCP
 
