@@ -54,10 +54,10 @@ You MUST read HOUSEKEEPING.md if you haven't already.
    Save the style with `update-project` as described in Project Settings.
    Tell the user which style Fountain saved, and link the clip rendering page.
 7. If the latest episode has no video, ask the user whether Fountain makes audiograms for episodes without video.
-   If the user says no, turn off audiograms for the show or the legacy renderer as described in Project Settings.
+   If the user says no, turn off audiograms for the show as described in Project Settings.
 8. Make one clip from the latest eligible episode.
    Find it with `search-clips`.
-   Draft it for each connected channel as described in Clips.
+   Draft it for each connected channel with `parts`, as described in Clips.
    Report the render status and give the `post_url`.
 9. Load the project with `load-project`.
    Tell the user which automations are on and how many clips each one makes.

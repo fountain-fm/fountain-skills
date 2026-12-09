@@ -61,17 +61,15 @@ Config:
 Find clips with `search-clips`.
 With Daily Growth on, look at its drafts first, so that you do not make the same clip twice.
 Draft a post for each clip with `add-social-post`.
-Use `parts` for clips that must use the saved show style.
-For a single clip, send a `SocialPostParts` with one `EPISODE` segment that uses the clip's `source`.
-Send `parts` as the only clip input.
-Use the legacy `source` input if the project uses the old renderer or the tool reports that parts rendering is unavailable.
+Use `parts` as the only clip input for every new draft.
+For a single clip, put its `SocialPostMediaSource` in one `EPISODE` segment of a `SocialPostParts`.
+If parts rendering is unavailable, tell the user that Fountain could not create the draft.
 Always give the `post_url` of each post that you tell the user about.
 
+Before you render a legacy draft again, set its `parts` with `update-social-post`.
 To change the look of one clip, call `render-social-post` with a prompt.
-On the old renderer, a rerender replaces the video of each unpublished post that shares the clip.
 To change the look of future renders, update the show's style.
 Apply the new style to an existing post with `render-social-post`.
-To switch a legacy draft to saved show branding, set its `parts` with `update-social-post`.
 When Fountain cannot render part of a request, tell the user what is missing.
 
 ## Setup
