@@ -1,6 +1,6 @@
 # Fountain
 
-Agent skills for podcast growth.
+Fountain Podcast Growth is published by Fountain Labs Ltd, the team behind the podcast platform at fountain.fm.
 
 Each morning, Fountain reads the headlines and finds the matching moments in your back catalog.
 It turns them into captioned clips in your style, and drafts a post for each of your channels.
